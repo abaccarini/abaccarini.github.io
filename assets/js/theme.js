@@ -1,27 +1,23 @@
 // Has to be in the head tag, otherwise a flicker effect will occur.
 
+// Set the number of background particles. No-op if particles.js isn't loaded (see `particle_js` in _config.yml).
+let setNumParticles = (numParticles) => {
+  if (typeof pJSDom === "undefined" || !pJSDom.length) return;
+  pJSDom[0].pJS.particles.number.value = numParticles;
+  pJSDom[0].pJS.fn.particlesRefresh();
+};
+
 // Toggle through light, dark, and system theme settings.
 let toggleThemeSetting = () => {
   let themeSetting = determineThemeSetting();
-  let numParticles = 100;
   if (themeSetting == "system") {
-    pJSDom[0].pJS.particles.number.value = 0;
-    pJSDom[0].pJS.fn.particlesRefresh();
     setThemeSetting("light");
   } else if (themeSetting == "light") {
     setThemeSetting("dark");
-    pJSDom[0].pJS.particles.number.value = numParticles;
-    pJSDom[0].pJS.fn.particlesRefresh();
   } else {
     setThemeSetting("system");
-    const systemTheme = determineComputedTheme();
-    if (systemTheme == "dark") {
-      pJSDom[0].pJS.particles.number.value = numParticles;
-    } else {
-      pJSDom[0].pJS.particles.number.value = 0;
-    }
-    pJSDom[0].pJS.fn.particlesRefresh();
   }
+  setNumParticles(determineComputedTheme() == "dark" ? 100 : 0);
 };
 
 // // Toggle through light, dark, and system theme settings.
