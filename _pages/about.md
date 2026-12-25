@@ -22,7 +22,7 @@ social: true
 
 Hi, thanks for stopping by! 👋
 
-I'm a Applied Cryptographer at [Hoth](https://hoth.com/) specializing in information security, cryptographic protocols, and privacy enhancing technologies.
+I'm an Applied Cryptographer at [Hoth](https://hoth.com/) specializing in information security, cryptographic protocols, and privacy enhancing technologies.
 
 <!-- and a principal consultant at [Guardian Cryptography](https://www.guardiancryptography.com/). -->
 
