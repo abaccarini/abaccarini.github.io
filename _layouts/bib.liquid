@@ -155,6 +155,9 @@
       {% capture entrytype %}In <em>{{entry.booktitle}}</em>{% endcapture %}
     {% elsif thesis contains entry.type %}
       {% capture entrytype %}<em>{{entry.school}}</em>{% endcapture %}
+    {% elsif entry.type == 'misc' %}
+      {% comment %} preprints: the note (e.g. ePrint number) stands in for the venue {% endcomment %}
+      {% capture entrytype %}{{ entry.note }}{% endcapture %}
     {% else %}
       {% capture entrytype %}{% endcapture %}
     {% endif %}
@@ -179,9 +182,11 @@
     <div class="periodical">
       {{ periodical | strip }}
     </div>
-    <div class="periodical">
-      {{ entry.note | strip }}
-    </div>
+    {% unless entry.type == 'misc' %}
+      <div class="periodical">
+        {{ entry.note | strip }}
+      </div>
+    {% endunless %}
 
     <!-- Links/Buttons -->
     <div class="links">
