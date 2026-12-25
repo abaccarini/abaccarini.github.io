@@ -1,4 +1,5 @@
 require "active_support/all"
+require 'json'
 require 'nokogiri'
 require 'open-uri'
 
@@ -9,6 +10,20 @@ end
 module Jekyll
   class GoogleScholarCitationsTag < Liquid::Tag
     Citations = { }
+
+    # Google blocks most builds, so each build publishes its counts to this file. If a fetch fails,
+    # reuse the last good count: from the live site, else from the copy in the repo.
+    STORE = "assets/json/scholar_citations.json"
+
+    def self.last_good(site)
+      live_url = "#{site.config['url']}#{site.config['baseurl']}/#{STORE}"
+      @last_good ||= [site.in_source_dir(STORE), live_url].map do |source|
+        JSON.parse(URI.open(source).read)
+      rescue StandardError => e
+        puts "No stored citation counts at #{source}: #{e.message}"
+        {}
+      end.reduce(:merge)
+    end
 
     def initialize(tag_name, params, tokens)
       super
@@ -33,6 +48,9 @@ module Jekyll
 
           # Fetch the article page
           doc = Nokogiri::HTML(URI.open(article_url, "User-Agent" => "Ruby/#{RUBY_VERSION}"))
+
+          # Google may serve a "Verifying..." page instead; don't count that as 0 citations
+          raise "not an article page (#{doc.title})" unless doc.at_css('#gsc_oci_title')
 
           # Attempt to extract the "Cited by n" string from the meta tags
           citation_count = 0
@@ -62,10 +80,10 @@ module Jekyll
 
       rescue Exception => e
         # Handle any errors that may occur during fetching
-        citation_count = "N/A"
+        citation_count = GoogleScholarCitationsTag.last_good(context.registers[:site])[article_id] || "N/A"
 
         # Print the error message including the exception class and message
-        puts "Error fetching citation count for #{article_id}: #{e.class} - #{e.message}"
+        puts "Error fetching citation count for #{article_id}, using #{citation_count}: #{e.class} - #{e.message}"
       end
 
 
@@ -73,6 +91,12 @@ module Jekyll
       return "#{citation_count}"
     end
   end
+end
+
+Jekyll::Hooks.register :site, :post_write do |site|
+  tag = Jekyll::GoogleScholarCitationsTag
+  counts = tag.last_good(site).merge(tag::Citations.reject { |_, count| count == "N/A" })
+  File.write(site.in_dest_dir(tag::STORE), JSON.pretty_generate(counts))
 end
 
 Liquid::Template.register_tag('google_scholar_citations', Jekyll::GoogleScholarCitationsTag)
