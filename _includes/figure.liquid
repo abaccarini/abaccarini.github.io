@@ -61,7 +61,9 @@
         title="{{ include.title }}"
       {% endif %}
       {% if include.zoomable %}
+        {% comment %} open the original, not the small responsive copy {% endcomment %}
         data-zoomable
+        data-zoom-src="{{ include.path | relative_url }}"
       {% endif %}
       {% if include.loading %}
         loading="{{ include.loading }}"
