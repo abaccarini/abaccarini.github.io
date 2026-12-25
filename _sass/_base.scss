@@ -400,6 +400,15 @@ header.nav-fixed {
   }
 }
 
+#light-toggle i {
+  line-height: 1;
+}
+
+#light-toggle svg,
+#search-toggle svg {
+  vertical-align: -0.125em;
+}
+
 #light-toggle,
 #search-toggle {
   padding: 0;
